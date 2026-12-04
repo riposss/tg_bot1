@@ -3,7 +3,7 @@ from aiogram.types import Message, CallbackQuery
 from aiogram.filters import CommandStart, Command
 
 from src.keyboards import reply_buttons, inline_buttons
-
+from src.keyboards import docs_keyboard
 
 router = Router()
 
@@ -22,7 +22,7 @@ async def cmd_help(message: Message):
     await message.answer(
         f"/start - приветствие по имени\n"
         f"/help - показать все команды\n"
-        
+        f"/docs — Документация языков программирования\n"
         f"/about — Информация о боте",
 
         reply_markup=inline_buttons
@@ -56,6 +56,24 @@ async def cmd_group(message: Message):
 async def cmd_group(message: Message):
     await message.answer("Вот твоя корзина! ЛОВИ")
 
+@router.message(F.text == 'Python')
+async def cmd_group(message: Message):
+    await message.answer("Python — простой и универсальный язык программирования, используемый для создания ботов, веб-приложений, автоматизации задач, анализа данных и искусственного интеллекта.")
+
+@router.message(F.text == 'Java')
+async def cmd_group(message: Message):
+    await message.answer("Java — объектно-ориентированный язык программирования, предназначенный для разработки серверных, мобильных и корпоративных приложений.")
+
+@router.message(F.text == 'JavaScript')
+async def cmd_group(message: Message):
+    await message.answer("JavaScript — язык программирования, используемый для создания интерактивных веб-сайтов, веб-приложений и серверной разработки.")
+
+@router.message(Command("docs"))
+async def docs(message: Message):
+    await message.answer(
+        "Выбери язык, чтобы перейти к официальной документации:",
+        reply_markup=docs_keyboard
+    )
 
 # Эхо — повторяем любое сообщение (ВСЕГДА последний!)
 @router.message()
