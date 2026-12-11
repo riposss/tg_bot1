@@ -1,18 +1,21 @@
 import asyncio
 import logging
 from aiogram import Bot, Dispatcher
+from aiogram.fsm.storage.memory import MemoryStorage
 
 from src.handlers import router
+from db.database import init_db
+from config import BOT_TOKEN
 
 
-BOT_TOKEN = "9104058298:AAECGhs260piFBZfMJJ2ty1WvC1ffzFRMKM"
 
 
-bot = Bot(token=BOT_TOKEN)
-dp = Dispatcher()
 
 
 async def main():
+    bot = Bot(token=BOT_TOKEN)
+    dp = Dispatcher(storage=MemoryStorage())
+    init_db()
     dp.include_router(router)
     await dp.start_polling(bot)     # отправляет запросы на тг-сервер
 

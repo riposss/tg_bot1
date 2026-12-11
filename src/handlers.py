@@ -1,11 +1,19 @@
 from aiogram import F, Router
 from aiogram.types import Message, CallbackQuery
 from aiogram.filters import CommandStart, Command
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
+
 
 from src.keyboards import reply_buttons, inline_buttons
 from src.keyboards import docs_keyboard
+from db.users import create_user
+from src.questions import QUSTIONS
 
 router = Router()
+
+class Quiz(StatesGroup):
+    waiting_answer = State()
 
 
 @router.message(CommandStart())
@@ -74,6 +82,48 @@ async def docs(message: Message):
         "Выбери язык, чтобы перейти к официальной документации:",
         reply_markup=docs_keyboard
     )
+
+# FSM
+# Старт викторины по инлайн кнопке
+@router.callback_query(F.data == "start_quiz")
+async def quiz_start(callback: CallbackQuery, state: FSMContext):
+    await callback.answer("Начинаем игру!!!", show_alert=True)
+    await state.update_data(index=0, score=0)   # сохраняю прогресс
+    await state.set_state(Quiz.waiting_answer)  # присвоение состояние
+    await callback.message.answer(f"Вопрос 1: {QUSTIONS[0]['q']}")
+
+
+@router.message(Quiz.waiting_answer)
+async def handle_message(message: Message, state: FSMContext):
+    data = await state.get_data()
+    index = data["index"]
+    score = data["score"]
+
+    if message.text.lower() == QUSTIONS[index]['a']:
+        score += 1
+        await message.answer('Правильно! +1')
+    else:
+        await message.answer(f"Неверно. Правильный ответ: {QUSTIONS[index]['a']}")
+
+    index += 1
+    if index >= len(QUSTIONS):
+        await message.answer(f"Конец! Счет: {score}/{len(QUSTIONS)}")
+        await state.clear()
+    else:
+        await state.update_data(index=index, score=score)
+        await message.answer(f"Вопрос {index + 1}: {QUSTIONS[index]['q']}")
+
+    
+
+@router.message(F.text.lower() == 'группа')
+async def cmd_group(message: Message):
+    await message.answer("Твоя группа 72-1!")
+
+
+@router.message(F.text == 'Корзина')
+async def cmd_group(message: Message):
+    await message.answer("Вот твоя корзина! ЛОВИ")
+
 
 # Эхо — повторяем любое сообщение (ВСЕГДА последний!)
 @router.message()
