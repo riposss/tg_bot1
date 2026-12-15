@@ -9,12 +9,11 @@ from config import BOT_TOKEN
 
 
 
-
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher(storage=MemoryStorage())
 
 
 async def main():
-    bot = Bot(token=BOT_TOKEN)
-    dp = Dispatcher(storage=MemoryStorage())
     init_db()
     dp.include_router(router)
     await dp.start_polling(bot)     # отправляет запросы на тг-сервер

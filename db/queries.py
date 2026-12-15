@@ -49,3 +49,21 @@ UPDATE_USER_USERNAME = ""
 
 DELETE_USER = ""
 
+# -- QUESTIONS --
+
+GET_ALL_QUESTIONS = 'SELECT * FROM questions'
+
+GET_QUESTION_BY_ID = 'SELECT * FROM questions WHERE id = ?'
+
+INSERT_QUESTION = 'INSERT INTO questions (question_text, correct_answer) VALUES (?, ?)'
+
+# -- RESULTS -- 
+
+INSERT_RESULT = 'INSERT INTO results (user_id, question_id, is_correct) VALUES (?, ?, ?)'
+
+GET_SCORE_BY_USER_ID = """
+    SELECT COUNT(*) AS total,
+        SUM(is_correct) AS correct
+        FROM results
+        WHERE user_id = ?
+"""
