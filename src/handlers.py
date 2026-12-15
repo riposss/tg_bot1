@@ -18,10 +18,16 @@ class Quiz(StatesGroup):
 
 @router.message(CommandStart())
 async def cmd_start(message: Message):
+    create_user(
+        telegram_id=message.from_user.id,
+        username=message.from_user.username
+    )
+
     await message.answer(
         f"Привет, {message.from_user.full_name}! Я твой бот.",
         reply_markup=reply_buttons
     )
+
     print(f"команду старт вызвал пользователь {message.from_user.full_name}")
 
 
@@ -49,10 +55,6 @@ async def goodbye(message: Message):
 
 
 
-@router.callback_query(F.data == "start_quiz")
-async def quiz_start(callback: CallbackQuery):
-    await callback.answer("Начинаем игру!!!", show_alert=True)
-    await callback.message.answer("Старт!!!")
 
 
 @router.message(F.text.lower() == 'группа')
