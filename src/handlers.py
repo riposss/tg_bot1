@@ -3,7 +3,7 @@ from aiogram.types import Message, CallbackQuery
 from aiogram.filters import CommandStart, Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-
+from src.keyboards import restart_keyboard
 
 from src.keyboards import reply_buttons, inline_buttons
 from src.keyboards import docs_keyboard
@@ -90,31 +90,43 @@ async def docs(message: Message):
 @router.callback_query(F.data == "start_quiz")
 async def quiz_start(callback: CallbackQuery, state: FSMContext):
     await callback.answer("Начинаем игру!!!", show_alert=True)
-    await state.update_data(index=0, score=0)   # сохраняю прогресс
-    await state.set_state(Quiz.waiting_answer)  # присвоение состояние
+    await state.update_data(index=0, score=0)
+    await state.set_state(Quiz.waiting_answer)
     await callback.message.answer(f"Вопрос 1: {QUSTIONS[0]['q']}")
 
 
 @router.message(Quiz.waiting_answer)
 async def handle_message(message: Message, state: FSMContext):
+    if message.text is None:
+        await message.answer("Пожалуйста, отправь текстовый ответ!")
+        return
+
     data = await state.get_data()
     index = data["index"]
     score = data["score"]
 
-    if message.text.lower() == QUSTIONS[index]['a']:
+    if message.text.strip().lower() == QUSTIONS[index]['a']:
         score += 1
-        await message.answer('Правильно! +1')
+        await message.answer("Правильно! +1")
     else:
-        await message.answer(f"Неверно. Правильный ответ: {QUSTIONS[index]['a']}")
+        await message.answer(
+            f"Неверно. Правильный ответ: {QUSTIONS[index]['a']}"
+        )
 
     index += 1
+
     if index >= len(QUSTIONS):
-        await message.answer(f"Конец! Счет: {score}/{len(QUSTIONS)}")
         await state.clear()
+
+        await message.answer(
+            f"🏁 Викторина завершена!\n"
+            f"🏆 Твой результат: {score}/{len(QUSTIONS)}\n\n"
+            f"Хочешь сыграть снова?",
+            reply_markup=restart_keyboard
+        )
     else:
         await state.update_data(index=index, score=score)
         await message.answer(f"Вопрос {index + 1}: {QUSTIONS[index]['q']}")
-
     
 
 @router.message(F.text.lower() == 'группа')

@@ -22,3 +22,7 @@ docs_keyboard = InlineKeyboardMarkup(inline_keyboard=[
     [InlineKeyboardButton(text="Документация JS", url="https://developer.mozilla.org/ru/docs/Web/JavaScript")],
     [InlineKeyboardButton(text="Документация Java", url="https://dev.java/learn/")]
 ])
+
+restart_keyboard = InlineKeyboardMarkup(inline_keyboard=[
+    [InlineKeyboardButton(text="🔄 Сыграть снова", callback_data="start_quiz")]
+])
