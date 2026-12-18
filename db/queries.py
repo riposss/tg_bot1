@@ -81,3 +81,24 @@ GET_HISTORY = """
     ORDER BY r.id DESC
     LIMIT 5
 """
+
+GET_HARDEST_QUESTION = """
+    SELECT q.question_text, SUM(r.is_correct) AS correct
+    FROM results AS r
+    INNER JOIN questions AS q
+        ON q.id = r.question_id
+    GROUP BY q.id
+    ORDER BY correct ASC
+    LIMIT 1
+"""
+
+
+GET_TOP_USERS = """
+    SELECT u.username, SUM(r.is_correct) AS correct
+    FROM results AS r
+    INNER JOIN users AS u
+        ON u.id = r.user_id
+    GROUP BY u.id
+    ORDER BY correct DESC
+    LIMIT 3
+"""

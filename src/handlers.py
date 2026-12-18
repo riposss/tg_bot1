@@ -8,8 +8,7 @@ from src.keyboards import reply_buttons, inline_buttons
 from db.users import create_user, get_user
 from db.results import get_score, save_result
 from db.questions import get_all_questions
-from db.stats import get_history
-
+from db.stats import get_history, get_hardest_question, get_top_users
 router = Router()
 
 class Quiz(StatesGroup):
@@ -37,8 +36,10 @@ async def cmd_help(message: Message):
         f"/start - приветствие по имени\n"
         f"/help - показать все команды\n"
         f"/docs — Документация языков программирования\n"
-        f"/about — Информация о боте",
-
+        f"/about — Информация о боте\n"
+        f"/score - твой счет\n"
+        f"/history - история ответов\n"
+        f"/stats - статистика",
         reply_markup=inline_buttons
     )
 
@@ -107,6 +108,26 @@ async def docs(message: Message):
         reply_markup=docs_keyboard
     )
 
+@router.message(Command('stats'))
+async def cmd_stats(message: Message):
+    question = get_hardest_question()
+    users = get_top_users()
+
+    if not question:
+        await message.answer("В БД пока нет ответов!")
+        return
+
+    text = "Статистика:\n\n"
+
+    text += f"Самый сложный вопрос: {question['question_text']}\n"
+    text += f"Правильных ответов: {question['correct']}\n\n"
+
+    text += "Топ пользователей:\n"
+
+    for i, user in enumerate(users, 1):
+        text += f"{i}. {user['username']} - {user['correct']}\n"
+
+    await message.answer(text)
 
 # FSM
 # Старт викторины по инлайн кнопке
