@@ -8,7 +8,7 @@ from src.keyboards import reply_buttons, inline_buttons
 from db.users import create_user, get_user
 from db.results import get_score, save_result
 from db.questions import get_all_questions
-
+from db.stats import get_history
 
 router = Router()
 
@@ -63,6 +63,18 @@ async def about(message: Message):
 async def goodbye(message: Message):
     await message.answer("До свидания! До скорой встречи 👋")
 
+@router.message(Command('history'))
+async def cmd_history(message: Message):
+    history = get_history(telegram_id=message.from_user.id)
+    if not history:
+        await message.answer("В БД ответов нету!")
+
+    text = 'Последние ответы:\n\n'
+    for i, row in enumerate(history, 1):
+        mark = 'Верно' if row['is_correct'] else 'Неверно'
+        text += f"{i}. {mark} - {row['question_text']}\n"
+
+    await message.answer(text)
 
 
 
